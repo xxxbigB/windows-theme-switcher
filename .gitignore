@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# PyInstaller
+build/
+dist/
+
+# 本地配置 / 虚拟环境
+config.json
+.venv/
+
+# 系统 / 日志
+*.log
+Thumbs.db
+.DS_Store
+
+# 本地维护文档（不上传）
+文件夹说明.txt
+上传说明.txt

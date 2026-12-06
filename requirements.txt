@@ -1,0 +1,8 @@
+# 运行依赖
+astral>=3.2
+tzdata
+pystray>=0.19.5,<0.20
+Pillow>=10        # pystray 依赖；生成 sunmun.ico 时用到，exe 不加载
+
+# 打包工具
+pyinstaller>=6.16
