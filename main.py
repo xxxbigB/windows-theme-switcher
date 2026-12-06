@@ -20,6 +20,7 @@ import ctypes
 import datetime
 import json
 import os
+import queue
 import sys
 import threading
 import tkinter as tk
@@ -301,7 +302,8 @@ class App:
         self.city_var = tk.StringVar(value=self.cfg.get("city", ""))
         city_entry = ttk.Entry(top, textvariable=self.city_var, width=16)
         city_entry.pack(side="left", padx=5)
-        ttk.Button(top, text="查询并更新时间", command=self.on_update_city).pack(side="left")
+        self.query_button = ttk.Button(top, text="查询并更新时间", command=self.on_update_city)
+        self.query_button.pack(side="left")
 
         # ---- 中间：当前城市、日出日落时刻、当前模式 ----
         body = ttk.Frame(root, padding=10)
@@ -366,6 +368,8 @@ class App:
         self._sun_cache = {}         # {date: (sunrise, sunset)}
         self._sun_error = None
         self._tray_ok = False
+        self._querying = False
+        self._lookup_queue = queue.Queue()
         # 切换模式：auto=按真实日出日落 / custom=自定义时间段
         self.mode = self.cfg.get("mode", "auto")
         self.light_start = self._parse_time(self.cfg.get("light_start", "07:00"))
@@ -383,6 +387,7 @@ class App:
 
         # ---- 系统托盘 ----
         self._setup_tray()
+        self._fit_window()
 
         # 若以 --minimized 启动（开机自启动），直接藏在托盘里，不弹窗口
         if "--minimized" in sys.argv and self._tray_ok:
@@ -391,16 +396,61 @@ class App:
         # 初始状态全部确定后再排第一次唤醒
         self.schedule_next()
 
+    def _fit_window(self):
+        """高 DPI 下保证窗口足够宽，右侧控件不被截断。"""
+        try:
+            dpi = ctypes.windll.user32.GetDpiForWindow(self.root.winfo_id())
+        except Exception:
+            dpi = 96
+        if not dpi:
+            dpi = 96
+        scale = dpi / 96.0
+        w = int(540 * scale)
+        h = int(550 * scale)
+        self.root.minsize(w, h)
+        self.root.geometry("%dx%d" % (w, h))
+        self.root.resizable(True, True)
+
     # ----- 城市查询 -----
     def on_update_city(self):
+        if self._querying:
+            return
         name = self.city_var.get().strip()
         if not name:
             messagebox.showwarning("提示", "请先输入城市名")
             return
+        self._querying = True
+        self.query_button.config(state="disabled")
+        self.status_label.config(text="正在查询城市…")
+        threading.Thread(target=self._lookup_worker, args=(name,),
+                         daemon=True, name="city-lookup").start()
+        self._poll_lookup()
+
+    def _lookup_worker(self, name):
         try:
             info = lookup_city(name)
+            error = None
         except Exception as e:
-            messagebox.showerror("查询失败", str(e))
+            info, error = None, str(e)
+        self._lookup_queue.put((info, error))
+
+    def _poll_lookup(self):
+        """在主线程轮询查询结果，避免从子线程直接操作 Tk。"""
+        if not self._querying:
+            return
+        try:
+            info, error = self._lookup_queue.get_nowait()
+        except queue.Empty:
+            self.root.after(100, self._poll_lookup)
+            return
+        self._on_lookup_done(info, error)
+
+    def _on_lookup_done(self, info, error):
+        self._querying = False
+        self.query_button.config(state="normal")
+        if error is not None:
+            messagebox.showerror("查询失败", error)
+            self.refresh_labels()
             return
         self.cfg.update(info)
         save_config(self.cfg)
