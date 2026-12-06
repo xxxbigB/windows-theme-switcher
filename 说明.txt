@@ -44,7 +44,7 @@
 
 ## 下载与直接运行
 
-- 到 GitHub Releases 下载 `主题自动切换.exe`，双击运行；不需要安装 Python。
+- 到 GitHub Releases 下载 `windows-theme-switcher.exe`，双击运行；不需要安装 Python。
 - 从源码构建时，产物在 `dist\主题自动切换.exe`。
 - 首次双击有时杀毒软件会多扫一两秒，属正常。
 - 第一次运行：输入城市 → 点「查询并更新时间」→ 程序按当前时刻切换到该有的模式。

@@ -11,7 +11,7 @@
   </p>
 </div>
 
-> **下载**：[GitHub Releases](https://github.com/xxxbigB/windows-theme-switcher/releases/latest) · Windows 11 · 单文件 exe
+> **下载**：[GitHub Releases](https://github.com/xxxbigB/windows-theme-switcher/releases/latest) · `windows-theme-switcher.exe` · Windows 11
 
 一个常驻托盘的 Windows 11 小工具：按你所在城市的真实日出日落，或自定义时间段，
 自动切换系统浅色 / 深色模式。不需要手动点，也不需要一直轮询。
@@ -29,7 +29,7 @@
 
 ## 30 秒上手
 
-1. 到 [Releases](https://github.com/xxxbigB/windows-theme-switcher/releases/latest) 下载 `主题自动切换.exe`。
+1. 到 [Releases](https://github.com/xxxbigB/windows-theme-switcher/releases/latest) 下载 `windows-theme-switcher.exe`。
 2. 双击运行，第一次输入城市，点「查询并更新时间」。
 3. 最小化或关闭窗口，程序会留在右下角托盘继续工作。
 4. 右键托盘图标可以打开窗口、临时切换或退出。
